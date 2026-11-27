@@ -120,8 +120,8 @@ const cornerRedo = await page.evaluate(() => {
 })
 check('redo re-applied cutout (corner transparent)', cornerRedo === 0, `alpha=${cornerRedo}`)
 
-// ── 3. Site-wide free-download quota: 1st download free, 2nd asks to sign in ──
-console.log('\n── 3. free-download quota (1st free, 2nd → login, signed-in unlimited) ──')
+// ── 3. Download gating disabled (2026-11): every download is free, no login ──
+console.log('\n── 3. downloads always free (AUTH_GATING_ENABLED=false) ──')
 const dlDialogState = () => page.evaluate(() => {
   const body = document.body.textContent || ''
   // Keyed off the "Dimensions" label — the image-info badge ALWAYS shows the
@@ -146,7 +146,7 @@ await sleep(1500)
 const dl1 = await page.evaluate(() => window.__dl.length)
 check('logged-out 1st download fires (free, no login)', dl1 === 1, `${dl1} downloads`)
 
-// 3b. Same logged-out session, 2nd download → quota exhausted → login modal.
+// 3b. Same logged-out session, 2nd download also fires — no quota, no login.
 await btn('Download$|下载$')
 await sleep(400)
 await btn('^PNG$')
@@ -154,8 +154,7 @@ await btn('Download$|下载$', true)
 await sleep(800)
 const gate2 = await dlDialogState()
 const dl2 = await page.evaluate(() => window.__dl.length)
-check('2nd download blocked: login modal opens, no new download', gate2.hasLogin && dl2 === dl1, `login=${gate2.hasLogin}, dl=${dl1}→${dl2}`)
-check('login modal says downloads are unlimited after sign-in', gate2.reason)
+check('2nd download also fires (gating disabled)', !gate2.hasLogin && dl2 === dl1 + 1, `login=${gate2.hasLogin}, dl=${dl1}→${dl2}`)
 
 // 3c. Signed-in (injected session) → dialog works, download fires (unlimited).
 await open(true)

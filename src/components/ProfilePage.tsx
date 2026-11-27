@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../i18n'
-import { useAuth, getProfile } from '../lib/auth'
+import { useAuth, getProfile, AUTH_GATING_ENABLED } from '../lib/auth'
 import type { AvatarGender } from './Avatar'
 import Avatar from './Avatar'
 import ProfileForm, { genderLabel, occupationLabel, reasonLabel } from './ProfileForm'
@@ -11,8 +11,10 @@ import { countryLabel } from '../lib/countries'
 // first login, the default (gender-distinct) avatar, and a change-password
 // form. Empty values show a dash; "Edit" swaps to the shared profile form.
 export default function ProfilePage() {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
   const { user, loading, openLogin } = useAuth()
+  // Login temporarily unavailable (deleted Supabase project) — see AUTH_GATING_ENABLED.
+  const authDisabled = !AUTH_GATING_ENABLED
   const [editing, setEditing] = useState(false)
 
   if (loading) {
@@ -23,10 +25,20 @@ export default function ProfilePage() {
     return (
       <div className="mx-auto max-w-md py-16 px-4 space-y-4 text-center">
         <h1 className="text-lg font-semibold text-[var(--text-primary)]">{t.profilePageTitle}</h1>
-        <p className="text-sm text-[var(--text-dim)]">{t.profileSignInHint}</p>
-        <button onClick={() => openLogin()} className="mx-auto block px-5 py-2.5 btn-gradient text-sm font-semibold rounded-[var(--radius-md)]">
-          {t.authSignIn}
-        </button>
+        {authDisabled ? (
+          <p className="text-sm text-[var(--text-dim)]">
+            {lang === 'zh'
+              ? '账号系统暂时关闭维护中～所有工具均可免费使用，无需登录。'
+              : 'Accounts are temporarily under maintenance — every tool works free, no sign-in needed.'}
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-[var(--text-dim)]">{t.profileSignInHint}</p>
+            <button onClick={() => openLogin()} className="mx-auto block px-5 py-2.5 btn-gradient text-sm font-semibold rounded-[var(--radius-md)]">
+              {t.authSignIn}
+            </button>
+          </>
+        )}
       </div>
     )
   }

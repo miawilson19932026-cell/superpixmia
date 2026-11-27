@@ -77,6 +77,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const appSessionRef = useRef(false)
 
   useEffect(() => {
+    // Gating disabled: skip Supabase entirely (the project is gone) — no auth
+    // network calls, no console errors; every download works logged-out.
+    if (!AUTH_GATING_ENABLED) {
+      setLoading(false)
+      return
+    }
     const supabase = getSupabase()
     if (!supabase) {
       setLoading(false)
@@ -164,6 +170,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mounted) return
       setUser(data.session?.user ?? null)
       setLoading(false)
+    }).catch(() => {
+      // Network/auth misconfiguration must never leave the UI stuck loading.
+      if (mounted) setLoading(false)
     })
 
     const {
@@ -328,6 +337,17 @@ export function useAuth() {
 const FREE_DL_KEY = 'spm-free-dl'
 export const FREE_DL_LIMIT = 1
 
+// 🔓 Master switch for login gating (2026-11-26): the production Supabase
+// project was deleted — its domain gscsmzijxugfpmjsbwvv.supabase.co no longer
+// resolves (NXDOMAIN) — so every auth call fails. While AUTH_GATING_ENABLED is
+// false the whole site works WITHOUT login: all downloads (single, Studio,
+// GIF maker, batch ZIP) are always allowed and the header shows no Sign-in
+// button. The auth code/UI stay in place and dormant. To restore login later:
+//   1. create a new Supabase project, set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
+//   2. run the profiles table SQL, configure email templates + SMTP
+//   3. flip this back to true
+export const AUTH_GATING_ENABLED = false
+
 export function getFreeDlUsed(): number {
   try {
     return Math.min(parseInt(localStorage.getItem(FREE_DL_KEY) || '0', 10) || 0, FREE_DL_LIMIT)
@@ -340,6 +360,8 @@ export function getFreeDlUsed(): number {
 // download may proceed (signed in, or quota left — consuming it); false when
 // the quota is exhausted and the login modal has been opened instead.
 export function tryConsumeFreeDownload(user: User | null, openLogin: (reason?: string) => void): boolean {
+  // Gating disabled (dead Supabase project) — everything is free, no login.
+  if (!AUTH_GATING_ENABLED) return true
   if (user) return true
   const used = getFreeDlUsed()
   if (used >= FREE_DL_LIMIT) {

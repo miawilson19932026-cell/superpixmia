@@ -1,5 +1,6 @@
 // Verify the homepage tool-nav batch:
-//  1. The nav grid has 8 cards — 5 real tools + Studio (recommended) + 2 AI cards.
+//  1. The nav grid has 9 cards — 5 real tools + Studio (recommended) + GIF Maker
+//     + 2 AI cards (GIF Maker joined after this test originally wrote "8").
 //  2. The Studio card carries a "推荐"/"Hot" badge and navigates to /studio.
 //  3. The AI cards carry a "🔥 建设中"/"🔥 Soon" badge, use the distinct dashed
 //     style, and clicking one shows the "敬请期待"/"Coming soon" toast.
@@ -22,7 +23,7 @@ page.on('console', (m) => { if (m.type() === 'error') console.log('console.error
 
 await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 })
 
-// ── 1. 8-card nav grid ──
+// ── 1. 9-card nav grid ──
 const nav = await page.evaluate(() => {
   // The nav grid is the ONLY one carrying sm:grid-cols-4 (the single/batch mode
   // toggle below it is a plain "grid grid-cols-2 gap-2").
@@ -40,7 +41,7 @@ const nav = await page.evaluate(() => {
   }
 })
 check('nav grid found on homepage', nav.found)
-check('8 cards in nav grid (5 tools + Studio + 2 AI)', nav.count === 8, `${nav.count} cards`)
+check('9 cards in nav grid (5 tools + Studio + GIF Maker + 2 AI)', nav.count === 9, `${nav.count} cards`)
 check('Studio card carries 推荐/Hot badge', nav.studioBadge, nav.labels.filter((l) => /Studio|全能编辑/.test(l)).join(' | '))
 check('2 AI cards carry 🔥 建设中/Soon badge', nav.aiSoon === 2, `${nav.aiSoon}`)
 check('2 AI cards use dashed style', nav.dashed === 2, `${nav.dashed}`)
@@ -74,7 +75,7 @@ const toolNav = await page.evaluate(() => {
   const grid = document.querySelector('div.grid.grid-cols-2.sm\\:grid-cols-4')
   return grid ? grid.querySelectorAll('button').length : -1
 })
-check('tool page also shows 8-card nav', toolNav === 8, `${toolNav} cards`)
+check('tool page also shows 9-card nav', toolNav === 9, `${toolNav} cards`)
 
 console.log(`\n=== ${pass} passed, ${fail} failed ===`)
 await browser.close()

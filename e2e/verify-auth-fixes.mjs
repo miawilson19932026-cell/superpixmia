@@ -1,6 +1,14 @@
 // Verify the auth UX fixes: mobile login button placement (top-right, not in
 // the drawer), 12s resend-code countdown, and magic-link → first-time password
 // prompt. Uses a real mail.tm inbox + the production Supabase auth instance.
+//
+// ⚠️ DISABLED since 2026-11-26: login gating is off (AUTH_GATING_ENABLED=false)
+// because the production Supabase project was deleted, and this probe depends
+// on a live auth instance + a real email inbox. It exits as skipped. Re-enable
+// after a new Supabase project is provisioned and the flag is flipped back.
+console.log('SKIP: verify-auth-fixes needs a live Supabase project (auth gating is disabled since 2026-11-26).')
+process.exit(0)
+
 import puppeteer from 'puppeteer-core'
 
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'

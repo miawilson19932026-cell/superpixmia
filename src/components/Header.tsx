@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from '../i18n'
-import { useAuth, getProfile } from '../lib/auth'
+import { useAuth, getProfile, AUTH_GATING_ENABLED } from '../lib/auth'
 import { TOOL_KEYS, toolIcons, toolLabelKey, AI_COMING_ITEMS, gifNavIcon } from '../lib/tools'
 import { toolPaths, EDITOR_PATH } from '../lib/routes'
 import Avatar, { type AvatarGender } from './Avatar'
@@ -124,7 +124,7 @@ export default function Header() {
 
           {/* Right: Auth + Lang toggle + mobile hamburger */}
           <div className="flex items-center gap-2 shrink-0">
-            {loading ? (
+            {loading && AUTH_GATING_ENABLED ? (
               <div className="hidden sm:block w-16 h-8 rounded-[var(--radius-sm)] glass opacity-60" aria-hidden />
             ) : user ? (
               <div className="hidden sm:flex items-center gap-1.5 max-w-[220px]">
@@ -139,14 +139,14 @@ export default function Header() {
                   {t.authSignOut}
                 </button>
               </div>
-            ) : (
+            ) : AUTH_GATING_ENABLED ? (
               <button
                 onClick={() => openLogin()}
                 className="block px-3 sm:px-4 py-1.5 btn-gradient text-xs font-semibold rounded-[var(--radius-sm)] whitespace-nowrap"
               >
                 {t.authSignIn}
               </button>
-            )}
+            ) : null}
             <button
               onClick={toggleLang}
               className="text-xs font-medium text-[var(--text-dim)] hover:text-[var(--text-primary)] glass backdrop-blur-xl hover:border-white/[0.14] rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-all"

@@ -200,36 +200,33 @@ await sleep(200)
 const panelGone = await page.evaluate(() => !document.querySelector('[data-testid="frame-config"]'))
 check('clicking frame #2 again deselects (panel closes)', panelGone)
 
-// ── 3. Free-download quota: 1st free, 2nd → sign-in, signed-in unlimited ──
-console.log('\n── 3. download quota ──')
+// ── 3. Download gating disabled (2026-11): every download free, no login ──
+console.log('\n── 3. downloads always free (AUTH_GATING_ENABLED=false) ──')
 const dlCount = () => page.evaluate(() => window.__dl.length)
 const loginShown = () => page.evaluate(() => !!document.querySelector('input[type="email"]'))
-const bodySaysUnlimited = () => page.evaluate(() => /不限次|unlimited/.test(document.body.textContent || ''))
 
-// 3a. Logged out, fresh quota → 1st download fires.
+// 3a. Logged out → download fires.
 await open()
 await uploadAndGenerate()
 await btn('Download GIF|下载 GIF')
 await sleep(800)
 const dl1 = await dlCount()
-check('1st download fires (free, no login)', dl1 === 1, `${dl1} downloads`)
+check('1st download fires (no login)', dl1 === 1, `${dl1} downloads`)
 
-// 3b. Same session, 2nd download → quota exhausted → login modal, no new download.
+// 3b. Same session, 2nd download also fires — no quota, no login modal.
 await btn('Download GIF|下载 GIF')
 await sleep(800)
 const dl2 = await dlCount()
 const login2 = await loginShown()
-check('2nd download blocked: login modal opens, no new download', login2 && dl2 === dl1, `login=${login2}, dl=${dl1}→${dl2}`)
-const unlimited2 = await bodySaysUnlimited()
-check('login modal says downloads are unlimited after sign-in', unlimited2)
+check('2nd download also fires (gating disabled)', !login2 && dl2 === dl1 + 1, `login=${login2}, dl=${dl1}→${dl2}`)
 
-// 3c. Signed-in (injected session) → download fires (unlimited).
+// 3c. Still fine in the (now inert) injected-session path.
 await open(true)
 await uploadAndGenerate()
 await btn('Download GIF|下载 GIF')
 await sleep(800)
 const dl3 = await dlCount()
-check('signed-in download fires', dl3 === 1, `${dl3} downloads`)
+check('download fires', dl3 === 1, `${dl3} downloads`)
 
 console.log(`\n=== ${pass} passed, ${fail} failed ===`)
 await browser.close()
